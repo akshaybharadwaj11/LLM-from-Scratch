@@ -1,0 +1,19 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+experiment_name: data-prep
+display_name: tinystories-preprocess
+code: .
+command: >-
+  pip install -q huggingface_hub transformers &&
+  pip list 2>/dev/null | grep -iE "^(numpy|transformers|huggingface.hub) " &&
+  python prep_tinystories.py --out ${{outputs.data}} --workers 32
+environment: azureml:megatron-ngc@latest
+# The T4 node has 64 vCPUs and the image already cached if it's still warm,
+# so tokenization is fast and there's no 20 GB pull. cpu-lowpri also works (slower).
+compute: azureml:t4-lowpri
+resources:
+  instance_count: 1
+outputs:
+  data:
+    type: uri_folder
+    mode: rw_mount
+    name: tinystories-megatron   # registered as a data asset when the job finishes

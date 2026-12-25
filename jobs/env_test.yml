@@ -1,0 +1,16 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+experiment_name: env-test
+display_name: megatron-env-test-t4
+code: .
+command: python env_test.py
+environment: azureml:megatron-ngc@latest
+compute: azureml:t4-lowpri
+resources:
+  instance_count: 1
+  shm_size: 16g          # default 2g is too small for NCCL with 4 GPUs
+distribution:
+  type: pytorch
+  process_count_per_instance: 4   # one process per T4
+environment_variables:
+  NCCL_DEBUG: WARN
+  NCCL_CUMEM_ENABLE: "0"   # required on these VMs: cuMem shared buffers fail -> ncclSystemError

@@ -1,0 +1,28 @@
+# Downloaded job logs and outputs (re-downloadable from Azure ML)
+runs/
+evals/
+samples/
+
+# Local run logs
+dpo_overnight.log
+nohup.out
+*.log
+
+# Azure ML workspace config, if you ever download one (holds subscription and resource names)
+config.json
+.azureml/
+
+# Secrets and local environment
+.env
+.env.*
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor and OS clutter
+.vscode/
+.idea/
+.DS_Store

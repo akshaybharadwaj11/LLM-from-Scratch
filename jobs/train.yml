@@ -1,0 +1,29 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+experiment_name: parallelism-ablations
+display_name: dp4
+code: .
+command: bash train.sh ${{inputs.data}} ${{outputs.out}}
+environment: azureml:megatron-ngc@latest
+compute: azureml:t4-lowpri
+resources:
+  instance_count: 1
+  shm_size: 16g
+distribution:
+  type: pytorch
+  process_count_per_instance: 1   # one launcher per node; torchrun starts the 4 GPU processes
+inputs:
+  data:
+    type: uri_folder
+    path: azureml:tinystories-megatron@latest
+    mode: download                # copy to local disk; Megatron memory-maps the .bin files
+outputs:
+  out:
+    type: uri_folder
+    mode: rw_mount
+environment_variables:
+  TP: "1"
+  PP: "1"
+  EP: "1"
+  ITERS: "300"
+  NCCL_CUMEM_ENABLE: "0"
+  NCCL_DEBUG: WARN

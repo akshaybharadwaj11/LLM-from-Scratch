@@ -1,0 +1,9 @@
+# Story openings: the base model should continue these well.
+Once upon a time, there was a little dog named Max who
+Lily and her brother found a big box in the park. Inside the box,
+The sun was hot, so Tom went to the pond to
+One day, a small bird could not fly. Its friend the cat
+# Instruction-style prompts: a base model usually just continues the text
+# instead of following the instruction. SFT should change this.
+Write a short story about a girl who loses her red ball.
+Tell me a story about a brave little fish.

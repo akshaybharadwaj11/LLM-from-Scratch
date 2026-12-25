@@ -1,0 +1,30 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+# Scores one checkpoint on 300 held-out instructions (greedy + sampled) and computes the
+# response-only loss of the reference stories. Defaults to SFT v2; override the
+# checkpoint path, MODEL_NAME and display_name to evaluate the base model or SFT v1.
+experiment_name: evaluation
+display_name: eval-sft-v2
+code: .
+command: bash eval.sh ${{inputs.ckpt}} ${{outputs.out}}
+environment: azureml:megatron-ngc@latest
+compute: azureml:t4-lowpri
+resources:
+  instance_count: 1
+  shm_size: 16g
+distribution:
+  type: pytorch
+  process_count_per_instance: 1   # torchrun starts one process per GPU
+inputs:
+  ckpt:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/sft/tinystories-moe-10k-sft-v2/checkpoints/
+    mode: ro_mount
+outputs:
+  out:
+    type: uri_folder
+    mode: rw_mount
+environment_variables:
+  MODEL_NAME: sft-v2
+  N_PROMPTS: "300"
+  NCCL_CUMEM_ENABLE: "0"
+  NCCL_DEBUG: WARN

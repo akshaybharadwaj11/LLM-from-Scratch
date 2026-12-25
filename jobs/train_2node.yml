@@ -1,0 +1,35 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+# 2 nodes x 4 T4 = 8 GPUs. Default layout: TP=2 x PP=2 x DP=2, with EP=2 for the MoE layers.
+# Megatron orders ranks TP innermost and PP outermost, so TP pairs share a node
+# and the two pipeline stages sit on different nodes.
+experiment_name: parallelism-ablations
+display_name: 4d-tp2-pp2-dp2-ep2-fp32
+code: .
+command: bash train.sh ${{inputs.data}} ${{outputs.out}}
+environment: azureml:megatron-ngc@latest
+compute: azureml:t4-lowpri
+resources:
+  instance_count: 2
+  shm_size: 16g
+distribution:
+  type: pytorch
+  process_count_per_instance: 1   # one launcher per node; torchrun starts 4 GPU processes on each
+inputs:
+  data:
+    type: uri_folder
+    path: azureml:tinystories-megatron@latest
+    mode: download                # each node gets its own local copy
+outputs:
+  out:
+    type: uri_folder
+    mode: rw_mount
+environment_variables:
+  TP: "2"
+  PP: "2"
+  EP: "2"
+  PRECISION: fp32                 # expert parallelism refuses fp16; T4s have no bf16
+  ITERS: "150"
+  NCCL_CUMEM_ENABLE: "0"          # same fix as the single-node runs
+  NCCL_IB_DISABLE: "1"            # these VMs have no InfiniBand; nodes talk over Ethernet
+  NCCL_SOCKET_IFNAME: eth0
+  NCCL_DEBUG: INFO                # first multi-node run: show how NCCL connects the nodes

@@ -1,0 +1,30 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+# DPO preference data: SFT v3 samples 4 responses per prompt (6,000 training-split prompts),
+# pairs are chosen automatically, and reference log-probs are computed with the same model.
+experiment_name: data-prep
+display_name: tinystories-dpo-pairs-v3
+code: .
+command: bash dpo_gen.sh ${{inputs.ckpt}} ${{outputs.data}}
+environment: azureml:megatron-ngc@latest
+compute: azureml:t4-lowpri
+resources:
+  instance_count: 1
+  shm_size: 16g
+distribution:
+  type: pytorch
+  process_count_per_instance: 1
+inputs:
+  ckpt:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/sft/tinystories-moe-10k-sft-v3/checkpoints/
+    mode: ro_mount
+outputs:
+  data:
+    type: uri_folder
+    mode: rw_mount
+    name: tinystories-dpo-v3   # registered as a data asset when the job finishes
+environment_variables:
+  N_PROMPTS: "6000"
+  SAMPLES_PER_PROMPT: "4"
+  NCCL_CUMEM_ENABLE: "0"
+  NCCL_DEBUG: WARN

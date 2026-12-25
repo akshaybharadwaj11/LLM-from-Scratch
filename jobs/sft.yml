@@ -1,0 +1,35 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+# SFT of the 10k pretrained model on TinyStoriesInstruct pairs, loss on responses only.
+# DP=4, fp16, one T4 node. ~1,500 iterations x 128 examples = ~1 pass over 200k examples.
+experiment_name: sft
+display_name: tinystories-moe-10k-sft
+code: .
+command: bash sft.sh ${{inputs.data}} ${{inputs.base}} ${{outputs.out}}
+environment: azureml:megatron-ngc@latest
+compute: azureml:t4-lowpri
+resources:
+  instance_count: 1
+  shm_size: 16g
+distribution:
+  type: pytorch
+  process_count_per_instance: 1
+inputs:
+  data:
+    type: uri_folder
+    path: azureml:tinystories-sft@latest
+    mode: download
+  base:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/pretrain/tinystories-moe-10k/checkpoints/
+    mode: ro_mount
+outputs:
+  out:
+    type: uri_folder
+    mode: rw_mount
+    # Fixed location: the generation job loads the SFT model from here.
+    path: azureml://datastores/workspaceblobstore/paths/sft/tinystories-moe-10k-sft/
+environment_variables:
+  ITERS: "1500"
+  LR: "1e-4"
+  NCCL_CUMEM_ENABLE: "0"
+  NCCL_DEBUG: WARN

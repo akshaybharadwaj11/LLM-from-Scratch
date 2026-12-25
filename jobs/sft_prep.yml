@@ -1,0 +1,16 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+experiment_name: data-prep
+display_name: tinystories-sft-prep
+code: .
+command: >-
+  pip install -q huggingface_hub transformers &&
+  python sft_prep.py --out ${{outputs.data}} --max-train 200000 --max-valid 2000
+environment: azureml:megatron-ngc@latest
+compute: azureml:t4-lowpri
+resources:
+  instance_count: 1
+outputs:
+  data:
+    type: uri_folder
+    mode: rw_mount
+    name: tinystories-sft   # registered as a data asset when the job finishes

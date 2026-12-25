@@ -1,0 +1,34 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+# DPO on SFT v3: about 5,000 automatically chosen preference pairs, ~2 epochs.
+experiment_name: dpo
+display_name: tinystories-moe-10k-dpo-v3
+code: .
+command: bash dpo.sh ${{inputs.data}} ${{inputs.base}} ${{outputs.out}}
+environment: azureml:megatron-ngc@latest
+compute: azureml:t4-lowpri
+resources:
+  instance_count: 1
+  shm_size: 16g
+distribution:
+  type: pytorch
+  process_count_per_instance: 1
+inputs:
+  data:
+    type: uri_folder
+    path: azureml:tinystories-dpo-v3@latest
+    mode: download
+  base:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/sft/tinystories-moe-10k-sft-v3/checkpoints/
+    mode: ro_mount
+outputs:
+  out:
+    type: uri_folder
+    mode: rw_mount
+    path: azureml://datastores/workspaceblobstore/paths/dpo/tinystories-moe-10k-dpo-v3/
+environment_variables:
+  ITERS: "150"
+  LR: "5e-6"
+  BETA: "0.1"
+  NCCL_CUMEM_ENABLE: "0"
+  NCCL_DEBUG: WARN

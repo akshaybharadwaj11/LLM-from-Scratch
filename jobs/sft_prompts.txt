@@ -1,0 +1,8 @@
+# Instruction prompts for comparing the base and SFT models (used with TEMPLATE=1).
+# The first two are the same instruction prompts the base model failed on.
+Write a short story about a girl who loses her red ball.
+Tell me a story about a brave little fish.
+Write a short story about a boy who is afraid of the dark. Give it a happy ending.
+Write a children's story. Use the words rainbow, jump, sticky.
+Tell me a story about two friends who share a cake. Include some dialogue.
+Write a short story about a cat that wants to fly. The story should teach a lesson.

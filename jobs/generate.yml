@@ -1,0 +1,24 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+# Loads the latest checkpoint from the overnight pretraining run on ONE GPU and writes
+# samples.md (greedy + sampled completions for each prompt in prompts.txt).
+experiment_name: generation
+display_name: samples-pretrain-10k
+code: .
+command: bash generate.sh ${{inputs.ckpt}} ${{outputs.out}}
+environment: azureml:megatron-ngc@latest
+compute: azureml:t4-lowpri
+resources:
+  instance_count: 1
+  shm_size: 8g
+inputs:
+  ckpt:
+    type: uri_folder
+    # Mounted, not downloaded: only the latest checkpoint's files are read.
+    path: azureml://datastores/workspaceblobstore/paths/pretrain/tinystories-moe-10k/checkpoints/
+    mode: ro_mount
+outputs:
+  out:
+    type: uri_folder
+    mode: rw_mount
+environment_variables:
+  NCCL_CUMEM_ENABLE: "0"
